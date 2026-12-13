@@ -229,7 +229,7 @@ window.JOURNEY = [
       'Billing and tax-invoice software for a real business, shipped as a web app and an Android app.',
     ],
     tech: ['React', 'Capacitor', 'Android', 'PWA'],
-    logo: 'assets/img/logos/dashrudra.webp',
+    logo: 'assets/img/logos/dashrudra.svg',
     media: { scene: 'receipt' },
     links: [{ label: 'GitHub', url: 'https://github.com/mackshema/client_1_billing_system' }],
   },

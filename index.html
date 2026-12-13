@@ -1631,9 +1631,12 @@
     <script>
         // Feature 1: Particle Environment Configuration
         tsParticles.load("tsparticles", {
-            fpsLimit: 60,
+            // slow drifting dots look the same at 30fps and cost half the CPU
+            fpsLimit: 30,
+            pauseOnBlur: true,
+            pauseOnOutsideViewport: true,
             particles: {
-                number: { value: 60, density: { enable: true, value_area: 800 } },
+                number: { value: 45, density: { enable: true, value_area: 800 } },
                 color: { value: "#3b82f6" },
                 shape: { type: "circle" },
                 opacity: { value: 0.6, random: true },

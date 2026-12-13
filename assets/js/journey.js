@@ -69,7 +69,7 @@
       <div class="sc-badge">HDLC · SECURITY TESTING</div>`,
 
     founder: () => `
-      <div class="sc-emblem"><div class="ring"></div><div class="ring"></div><img src="assets/img/logos/dashrudra.webp" alt=""></div>
+      <div class="sc-emblem"><div class="ring"></div><div class="ring"></div><img src="assets/img/logos/dashrudra.svg" alt=""></div>
       ${[[18, 18], [52, 14], [12, 70], [55, 72]].map(([l, t], i) => `<span class="sc-spark" style="left:${l}%;top:${t}%;animation-delay:${i * 0.5}s"></span>`).join('')}
       <div class="sc-badge" style="left:auto;right:6%">FOUNDER</div>`,
 
@@ -177,7 +177,7 @@
         ${m.photos.length > 1 ? `<div class="jr-dots">${m.photos.map((_, i) => `<i class="${i ? '' : 'on'}"></i>`).join('')}</div>` : ''}`;
       if (m.helper) inner += `<div class="jr-helper">${sceneHTML(m.helper, e, 'coding')}</div>`;
     }
-    const logo = e.logo ? `<div class="jr-logo${/dashrudra/.test(e.logo) ? ' round' : ''}"><img src="${e.logo}" alt="" loading="lazy"></div>` : '';
+    const logo = e.logo ? `<div class="jr-logo"><img src="${e.logo}" alt="" loading="lazy"></div>` : '';
     return `<div class="jr-media">${inner}${logo}</div>`;
   }
 
@@ -316,7 +316,8 @@
 
     // stars
     const stars = section.querySelector('.jr-stars');
-    stars.innerHTML = range(60, () => `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%;animation-delay:${(Math.random() * 3).toFixed(2)}s"></i>`);
+    // three groups twinkle (three GPU layers) instead of 60 separately animated dots
+    stars.innerHTML = range(3, (g) => `<b style="animation-delay:${g}s">${range(20, () => `<i style="left:${Math.random() * 100}%;top:${Math.random() * 100}%"></i>`)}</b>`);
 
     // year rail
     const years = [...new Set(DATA.map((d) => d.year))];
@@ -330,7 +331,10 @@
     function activate(i) {
       if (i === active || i < 0 || i >= cards.length) return;
       active = i;
-      cards.forEach((c, k) => c.classList.toggle('is-active', k === i));
+      cards.forEach((c, k) => {
+        c.classList.toggle('is-active', k === i);
+        c.classList.toggle('is-near', Math.abs(k - i) <= 1);
+      });
       const e = DATA[i];
       const yi = years.indexOf(e.year);
       yearBtns.forEach((b, k) => { b.classList.toggle('is-active', k === yi); b.classList.toggle('is-past', k < yi); });
@@ -345,8 +349,9 @@
     if (pinned) {
       gsap.registerPlugin(ScrollTrigger);
       const tunnel = section.querySelector('.jr-tunnel');
-      gsap.set(cards, { opacity: 0, scale: 0.6, zIndex: (k) => cards.length - k });
-      gsap.set(cards[0], { opacity: 1, scale: 1 });
+      // autoAlpha: cards at 0 opacity also get visibility:hidden, so the browser skips them
+      gsap.set(cards, { autoAlpha: 0, scale: 0.6, zIndex: (k) => cards.length - k });
+      gsap.set(cards[0], { autoAlpha: 1, scale: 1 });
 
       const HOLD = 0.6;
       const tl = gsap.timeline({ defaults: { ease: 'none' } });
@@ -354,9 +359,9 @@
       cards.forEach((card, i) => {
         if (!i) return;
         const t = tl.duration();
-        tl.to(cards[i - 1], { scale: 1.7, opacity: 0, duration: 1, ease: 'power2.in' }, t)
-          .fromTo(card, { scale: 0.6, opacity: 0 }, { scale: 1, opacity: 1, duration: 1, ease: 'power2.out' }, t + 0.2);
-        if (cards[i + 1]) tl.fromTo(cards[i + 1], { scale: 0.45, opacity: 0 }, { scale: 0.6, opacity: 0.12, duration: 1 }, t + 0.2);
+        tl.to(cards[i - 1], { scale: 1.7, autoAlpha: 0, duration: 1, ease: 'power2.in' }, t)
+          .fromTo(card, { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1, ease: 'power2.out' }, t + 0.2);
+        if (cards[i + 1]) tl.fromTo(cards[i + 1], { scale: 0.45, autoAlpha: 0 }, { scale: 0.6, autoAlpha: 0.12, duration: 1 }, t + 0.2);
         tl.addLabel('c' + i).to({}, { duration: HOLD });
       });
       const labelTimes = cards.map((_, i) => tl.labels['c' + i]);
@@ -370,7 +375,8 @@
         animation: tl,
         snap: { snapTo: 'labels', inertia: false, duration: { min: 0.2, max: 0.7 }, delay: 0.08, ease: 'power1.inOut' },
         onUpdate: (self) => {
-          tunnel.style.setProperty('--p', self.progress.toFixed(4));
+          // the grid floor slides by at most one 60px tile; a transform, so no repaint
+          tunnel.style.setProperty('--shift', ((self.progress * 6000) % 60).toFixed(1) + 'px');
           // use scroll progress, not tl.time(): with scrub the timeline lags behind the scroll
           const time = self.progress * tl.duration();
           let idx = 0;
@@ -418,8 +424,14 @@
     orbit.insertAdjacentHTML('beforeend', rings.map((ring) => `
       <div class="to-ring${ring.rev ? ' rev' : ''}" style="width:${ring.r * 2 * scale}px;height:${ring.r * 2 * scale}px;--dur:${ring.dur}s;--n:${ring.items.length};--r:${ring.r * scale}px">
         ${ring.items.map((it, k) => Array.isArray(it)
-          ? `<i style="--k:${k}" data-name="${it[0]}"><span class="txt">${it[0]}</span></i>`
-          : `<i style="--k:${k};--icon:url(${TECH(it)})" data-name="${nice(it)}"><span></span></i>`).join('')}
+          ? `<i style="--k:${k}"><span class="txt" data-name="${it[0]}">${it[0]}</span></i>`
+          : `<i style="--k:${k};--icon:url(${TECH(it)})"><span data-name="${nice(it)}"></span></i>`).join('')}
       </div>`).join(''));
   }
+
+  /* Pause looping animations while their section is off screen */
+  const offObserver = new IntersectionObserver((entries) => {
+    entries.forEach((en) => en.target.classList.toggle('is-off', !en.isIntersecting));
+  }, { rootMargin: '100px' });
+  [orbit, section].forEach((el) => el && offObserver.observe(el));
 })();
