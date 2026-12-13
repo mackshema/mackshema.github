@@ -6,6 +6,8 @@
  *   media  – { photos: [...] } or { scene: 'name' } (see SCENES in journey.js)
  *   logo   – optional logo image            links – optional [{ label, url }]
  *   photos: { src, alt, tall?: show whole image, focus?: crop focus e.g. '70% center' }
+ * Grouped card: kind: 'group' + items: [{ date, title, line, photo? | icon?, link? }]
+ *   icons: bug | siren | kanban | pin | seats | receipt | grad
  * Poses: coding | presenting | thinking | celebrating | cool | techstack
  */
 window.JOURNEY = [
@@ -41,16 +43,20 @@ window.JOURNEY = [
     links: [{ label: 'GitHub', url: 'https://github.com/mackshema/Real-Time-People-and-Age-Detection-System-' }],
   },
   {
-    id: 'techxplosion',
-    date: '2024', year: 2024, cat: 'Event Lead', pose: 'coding',
-    title: "TechXplosion'24",
-    org: 'Event Coordinator · SRM MCET',
+    id: 'hackathons', kind: 'group',
+    date: '2024 → Jul 2026', year: 2024, cat: 'Hackathons & Events', pose: 'presenting',
+    title: 'The Hackathon Trail',
+    org: 'From running a debug contest to national hackathons',
     points: [
-      'Coordinated the code-debugging competition at the college tech fest.',
-      'Set the bug-hunt rounds and kept the contest running end to end.',
+      'Four events, four very different problems: debugging, disaster safety, debt collection and civic complaints.',
     ],
-    tech: ['Event Management', 'Debugging'],
-    media: { scene: 'debug' },
+    tech: ['Event Lead', 'Rapid MVPs', 'AI', 'Full-Stack'],
+    items: [
+      { date: '2024', title: "TechXplosion'24", line: 'Event coordinator for the code-debugging contest at the college tech fest.', icon: 'bug' },
+      { date: 'Sep 2024', title: 'Smart India Hackathon 2024', line: 'Team PHOENIX6: a one-tap panic app that sends GPS alerts by SMS and email to family, police and rescue.', icon: 'siren' },
+      { date: 'Jan 2026', title: 'Authenticity Hackathon', line: 'AI-assisted debt-collection platform for the FedEx problem statement, replacing Excel and email follow-ups.', icon: 'kanban' },
+      { date: 'Jul 4, 2026', title: 'Civic Connect / JanVaani', line: 'Report civic issues by text, voice or photo in any language; Gemini triages them onto a GIS map.', icon: 'pin' },
+    ],
   },
   {
     id: 'rinex',
@@ -64,18 +70,6 @@ window.JOURNEY = [
     ],
     tech: ['Pentesting', 'Wi-Fi Security', 'Kali Linux'],
     media: { scene: 'wifi' },
-  },
-  {
-    id: 'sih-2024',
-    date: 'Sep 2024', year: 2024, cat: 'Hackathon', pose: 'thinking',
-    title: 'Smart India Hackathon 2024',
-    org: 'Team PHOENIX6 · Disaster Management theme',
-    points: [
-      'Pitched a personal-safety app: one panic button sends SMS and email alerts with exact GPS to family, police and rescue teams.',
-      'Planned AI that maps risk zones from past disaster data, plus an AI bot for survival guidance.',
-    ],
-    tech: ['Mobile App', 'GPS', 'Twilio', 'AI'],
-    media: { scene: 'idea' },
   },
   {
     id: 'hdlc',
@@ -143,49 +137,34 @@ window.JOURNEY = [
     links: [{ label: 'GitHub', url: 'https://github.com/mackshema/sentinel-watch' }],
   },
   {
-    id: 'hall-planner',
-    date: 'Oct 2025', year: 2025, cat: 'Project · In Use', pose: 'thinking',
-    title: 'SRM Exam Hall Planner',
-    org: 'Used for real exam seating at SRM MCET',
+    id: 'real-software', kind: 'group',
+    date: 'Oct 2025 → Sep 2026', year: 2025, cat: 'Software in Real Use', pose: 'thinking',
+    title: 'Software People Use',
+    org: 'Built for my college and for a paying client',
     points: [
-      'Automates exam hall allotment, seating plans, bench layouts and faculty duty allocation.',
-      'Generated the consolidated hall plan for the 30 Oct 2025 exams.',
+      'Three tools that left my laptop and went to work.',
     ],
-    tech: ['React', 'TypeScript', 'Tailwind'],
-    media: { scene: 'hall' },
-    links: [{ label: 'GitHub', url: 'https://github.com/mackshema/SRM_hallplaner' }],
+    tech: ['React', 'TypeScript', 'FastAPI', 'MySQL', 'Capacitor'],
+    items: [
+      { date: 'Oct 2025', title: 'SRM Exam Hall Planner', line: 'Hall allotment, seating, bench layouts and faculty duties. Produced the real hall plan for the 30 Oct 2025 exams.', icon: 'seats', link: 'https://github.com/mackshema/SRM_hallplaner' },
+      { date: 'Apr – May 2026', title: 'DashRudra Billing System', line: 'Billing and tax-invoice software delivered to a client, as a web app and an Android app.', icon: 'receipt', link: 'https://github.com/mackshema/client_1_billing_system' },
+      { date: 'Sep 2026', title: 'Semester Results ERP', line: 'Results module for SRM MCET: Anna University R2021 and R2025, live SGPA/CGPA.', icon: 'grad' },
+    ],
   },
   {
-    id: 'authenticity',
-    date: 'Jan 2026', year: 2026, cat: 'Hackathon', pose: 'presenting',
-    title: 'Authenticity Hackathon',
-    org: 'Debt-collection management platform (FedEx problem statement)',
+    id: 'ai-lab', kind: 'group',
+    date: 'Feb → Aug 2026', year: 2026, cat: 'Build Lab · AI & Vision', pose: 'techstack',
+    title: 'AI & Vision Build Lab',
+    org: 'Side projects, from water tanks to skeletons',
     points: [
-      'Built an AI-assisted MVP that replaces Excel and email follow-ups for overdue accounts.',
-      'Automatic case assignment, collector performance tracking and analytics.',
+      'Edge AI, time-series forecasting and real-time pose tracking.',
     ],
-    tech: ['Full-Stack', 'AI', 'Analytics'],
-    media: { scene: 'kanban' },
-  },
-  {
-    id: 'biocontam',
-    date: 'Feb 2026', year: 2026, cat: 'Edge AI', pose: 'techstack',
-    title: 'Bio Contamination Detector',
-    org: 'AI inside the water tank',
-    points: [
-      'ESP32-CAM watches the inside of water tanks for larvae, frogs, insects and algae.',
-      'ResNet18 classifier exported to ONNX, plus a classical-CV turbidity index.',
-      'FastAPI edge gateway with temporal confirmation and MQTT alerts.',
+    tech: ['PyTorch', 'ONNX', 'TensorFlow', 'MediaPipe', 'ESP32', 'MQTT'],
+    items: [
+      { date: 'Feb 2026', title: 'Bio Contamination Detector', line: 'An ESP32-CAM inside water tanks spots larvae, frogs and algae: ResNet18 on ONNX with MQTT alerts.', photo: 'assets/img/journey/biocontam-detect-1.webp', link: 'https://github.com/mackshema/pest_detection-in-water' },
+      { date: 'Apr 2026', title: 'AirGuard', line: 'A Bi-LSTM with attention forecasts PM2.5 and AQI hours ahead from IoT, satellite and weather data.', photo: 'assets/img/journey/airguard-loss.webp', link: 'https://github.com/mackshema/pollution_prediction' },
+      { date: 'Aug 2026', title: 'OsteoVision', line: 'A real-time ~90-bone skeleton drawn over your body from MediaPipe pose, with an X-ray view.', photo: 'assets/img/journey/osteovision-xray.webp', link: 'https://github.com/mackshema/skeleton_project' },
     ],
-    tech: ['ESP32-CAM', 'PyTorch', 'ONNX', 'FastAPI', 'MQTT'],
-    media: {
-      photos: [
-        { src: 'assets/img/journey/biocontam-detect-1.webp', alt: 'Water Tank AI flagging contamination' },
-        { src: 'assets/img/journey/biocontam-detect-2.webp', alt: 'Water Tank AI detecting a stem borer' },
-        { src: 'assets/img/journey/biocontam-frog.webp', alt: 'Frog detection while training the model' },
-      ],
-    },
-    links: [{ label: 'GitHub', url: 'https://github.com/mackshema/pest_detection-in-water' }],
   },
   {
     id: 'deploython',
@@ -203,35 +182,6 @@ window.JOURNEY = [
         { src: 'assets/img/journey/deploython-lab.webp', alt: 'Overseeing teams in the lab', tall: true },
       ],
     },
-  },
-  {
-    id: 'airguard',
-    date: 'Apr 2026', year: 2026, cat: 'Deep Learning', pose: 'thinking',
-    title: 'AirGuard: Pollution Prediction',
-    org: 'Forecast pollution before it arrives',
-    points: [
-      'Fuses IoT sensors (MQTT), Sentinel-5P satellite data, ERA5 wind history and live Open-Meteo weather.',
-      'Bi-LSTM with attention forecasts PM2.5 and AQI spread hours ahead.',
-    ],
-    tech: ['TensorFlow', 'Bi-LSTM', 'IoT', 'Pandas'],
-    media: {
-      photos: [{ src: 'assets/img/journey/airguard-loss.webp', alt: 'AirGuard training and validation loss curves' }],
-      scene: 'air',
-    },
-    links: [{ label: 'GitHub', url: 'https://github.com/mackshema/pollution_prediction' }],
-  },
-  {
-    id: 'billing',
-    date: 'Apr – May 2026', year: 2026, cat: 'DashRudra Product', pose: 'celebrating',
-    title: 'DashRudra Billing System',
-    org: 'Delivered to a client',
-    points: [
-      'Billing and tax-invoice software for a real business, shipped as a web app and an Android app.',
-    ],
-    tech: ['React', 'Capacitor', 'Android', 'PWA'],
-    logo: 'assets/img/logos/dashrudra.svg',
-    media: { scene: 'receipt' },
-    links: [{ label: 'GitHub', url: 'https://github.com/mackshema/client_1_billing_system' }],
   },
   {
     id: 'mack-cs',
@@ -283,19 +233,6 @@ window.JOURNEY = [
     },
   },
   {
-    id: 'janvaani',
-    date: 'Jul 4, 2026', year: 2026, cat: 'Hackathon Build', pose: 'presenting',
-    title: 'Civic Connect / JanVaani',
-    org: 'AI-powered multilingual civic complaint platform',
-    points: [
-      'Citizens report issues by text, voice or photo, in their own language.',
-      'Gemini handles transcription, translation, severity and classification.',
-      'GIS complaint map and an officials\' dashboard, shipped as a PWA.',
-    ],
-    tech: ['React', 'TypeScript', 'Gemini', 'Leaflet', 'PWA'],
-    media: { scene: 'civic' },
-  },
-  {
     id: 'niral',
     date: 'Aug 6, 2026', year: 2026, cat: 'State Hackathon', pose: 'presenting',
     title: 'Niral Thiruvizha 2026: Shuddhikaar',
@@ -319,19 +256,6 @@ window.JOURNEY = [
     ],
   },
   {
-    id: 'osteovision',
-    date: 'Aug 2026', year: 2026, cat: 'Computer Vision', pose: 'techstack',
-    title: 'OsteoVision',
-    org: 'Real-time anatomical skeleton overlay',
-    points: [
-      'MediaPipe pose landmarks drive a ~90-bone anatomical skeleton, smoothed with a One-Euro filter.',
-      'X-ray view, bone labels in English and Latin, freeze-and-inspect mode. An educational AR tool, not a medical device.',
-    ],
-    tech: ['MediaPipe', 'OpenCV', 'Python', 'Cairo'],
-    media: { photos: [{ src: 'assets/img/journey/osteovision-xray.webp', alt: 'OsteoVision X-ray mode skeleton overlay' }] },
-    links: [{ label: 'GitHub', url: 'https://github.com/mackshema/skeleton_project' }],
-  },
-  {
     id: 'amazon-ml',
     date: 'Sep 2026', year: 2026, cat: 'National Challenge', pose: 'celebrating',
     title: 'Amazon ML Challenge 2026',
@@ -345,18 +269,6 @@ window.JOURNEY = [
     ],
     tech: ['LightGBM', 'XGBoost', 'TF-IDF', 'Python'],
     media: { scene: 'leaderboard' },
-  },
-  {
-    id: 'erp',
-    date: 'Sep 2026', year: 2026, cat: 'College Software', pose: 'thinking',
-    title: 'SRM MCET Semester Results ERP',
-    org: 'Results module for the college',
-    points: [
-      'Supports Anna University R2021 and R2025 curricula.',
-      'Faculty-scoped grading with live SGPA/CGPA calculation.',
-    ],
-    tech: ['FastAPI', 'SQLAlchemy', 'MySQL'],
-    media: { scene: 'erp' },
   },
   {
     id: 'sarvagyan',

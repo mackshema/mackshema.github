@@ -4,9 +4,9 @@
  * No audio files and no borrowed melodies.
  *
  *   tanpura drone + string swells  -> always
- *   bass + thavil "dhom"           -> from card 4
- *   full thavil/chenda + nadaswaram-style lead (Mohanam scale) -> from card 9
- *   brass hits, octave lead, chenda rolls -> from card 16
+ *   bass + thavil "dhom"           -> from card 4 (Rinex)
+ *   full thavil/chenda + nadaswaram-style lead (Mohanam scale) -> from card 8 (SentinelWatch)
+ *   brass hits, octave lead, chenda rolls -> from card 12 (MACK CS)
  *
  * It plays only while the Journey is on screen, fades out when you leave, and
  * a chime marks every card. The music button turns it off for good.
@@ -417,7 +417,7 @@
   // the story drives the music: more instruments as the years go by, and a chime per card
   document.addEventListener('journey:card', (e) => {
     const i = e.detail.index;
-    level = i >= 15 ? 3 : i >= 8 ? 2 : i >= 3 ? 1 : 0;
+    level = i >= 11 ? 3 : i >= 7 ? 2 : i >= 3 ? 1 : 0; // Rinex, SentinelWatch, MACK CS
     if (running) bell(MOHANAM[i % MOHANAM.length] + 12, ctx.currentTime + 0.02);
   });
 

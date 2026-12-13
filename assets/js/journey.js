@@ -162,10 +162,39 @@
     return `<div class="scene scene--${name} ${extraClass}" aria-hidden="true"><div class="scene-grid"></div>${build(entry)}<img class="scene-char" src="${POSE(pose)}" alt="" loading="lazy"></div>`;
   }
 
+  /* ------------------------------------------------------------------
+   * Grouped cards: several smaller builds as a stack of tiles
+   * ------------------------------------------------------------------ */
+  const ICONS = {
+    bug: '<path d="M8 9a4 4 0 0 1 8 0v5a4 4 0 0 1-8 0z"/><path d="M12 9v9M4 11h4M16 11h4M5 17l3-1M19 17l-3-1M9 4.5l1.5 2M15 4.5l-1.5 2"/>',
+    siren: '<path d="M7 18v-6a5 5 0 0 1 10 0v6"/><path d="M5 18h14v3H5zM12 3v2M4.5 6.5 6 8M19.5 6.5 18 8M10 13a2 2 0 0 1 2-2"/>',
+    kanban: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16M15 4v16M5 8h2M11 8h2M11 11h2M17 8h2M17 11h2M17 14h2"/>',
+    pin: '<path d="M12 21s-7-6.5-7-12a7 7 0 0 1 14 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/>',
+    seats: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h2M11 8h2M15 8h2M7 12h2M11 12h2M15 12h2M7 16h2M11 16h2M15 16h2"/>',
+    receipt: '<path d="M6 3h12v18l-2-1.5-2 1.5-2-1.5-2 1.5-2-1.5L6 21z"/><path d="M9 8h6M9 12h6M9 16h3"/>',
+    grad: '<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6"/>',
+  };
+
+  function tilesHTML(e) {
+    return `<div class="jr-tiles">${e.items.map((it, k) => `
+      <div class="jr-tile" style="--t:${k}">
+        <div class="jr-tile-thumb">${it.photo
+          ? `<img src="${it.photo}" alt="" loading="lazy" decoding="async">`
+          : `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[it.icon] || ICONS.bug}</svg>`}</div>
+        <div class="jr-tile-text">
+          <span class="jr-tile-date">${esc(it.date)}</span>
+          <h4>${esc(it.title)}</h4>
+          <p>${esc(it.line)}</p>
+          ${it.link ? `<a href="${it.link}" target="_blank" rel="noopener">GitHub ↗</a>` : ''}
+        </div>
+      </div>`).join('')}</div>`;
+  }
+
   /* ------------------------------------------------------------------ */
   function mediaHTML(e) {
     const m = e.media || {};
     let inner = '';
+    if (e.kind === 'group') return `<div class="jr-media">${tilesHTML(e)}</div>`;
     if (m.scene) {
       inner = sceneHTML(m.scene, e, e.pose);
     } else if (m.photos && m.photos.length) {
@@ -183,14 +212,14 @@
 
   function cardHTML(e, i) {
     return `
-      <article class="jr-card" data-index="${i}" data-year="${e.year}" data-pose="${e.pose}" id="j-${e.id}">
+      <article class="jr-card${e.kind === 'group' ? ' is-group' : ''}" data-index="${i}" data-year="${e.year}" data-pose="${e.pose}" id="j-${e.id}">
         ${mediaHTML(e)}
         <div class="jr-body">
           <div class="jr-date">${esc(e.date)}</div>
           <span class="jr-cat">${esc(e.cat)}</span>
           <h3 class="jr-title">${esc(e.title)}</h3>
           <div class="jr-org">${esc(e.org)}</div>
-          <ul class="jr-points">${e.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+          <ul class="jr-points">${(e.points || []).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
           ${e.tech && e.tech.length ? `<div class="jr-tech">${e.tech.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
           ${e.links && e.links.length ? `<div class="jr-links">${e.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>` : ''}
         </div>
@@ -288,7 +317,6 @@
     about: ['thinking', 'AI + cybersecurity: that is my mix.'],
     research: ['coding', 'This paper took a lot of late nights ☕'],
     skills: ['techstack', 'My toolkit, orbiting in real time.'],
-    projects: ['cool', 'Things I have shipped 😎'],
     education: ['thinking', 'Still learning every day.'],
     contact: ['celebrating', "Let's build something together!"],
   };
@@ -370,7 +398,7 @@
       const st = ScrollTrigger.create({
         trigger: stage,
         start: 'top top',
-        end: () => '+=' + Math.round(cards.length * window.innerHeight * 0.85),
+        end: () => '+=' + Math.round(cards.length * window.innerHeight * 0.5),
         pin: true,
         scrub: 0.7,
         animation: tl,
