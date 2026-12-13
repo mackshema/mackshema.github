@@ -342,6 +342,7 @@
       counter.innerHTML = `<b>${String(i + 1).padStart(2, '0')}</b>of ${String(cards.length).padStart(2, '0')}`;
       setPose(e.pose, `${e.date} · ${e.title}`);
       setActiveCard(cards[i]);
+      document.dispatchEvent(new CustomEvent('journey:card', { detail: { index: i } }));
     }
 
     const pinned = window.gsap && window.ScrollTrigger && !reduceMotion && window.innerWidth > 860 && window.innerHeight > 560;
