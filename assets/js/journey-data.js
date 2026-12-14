@@ -7,6 +7,7 @@
  *   logo   – optional logo image            links – optional [{ label, url }]
  *   photos: { src, alt, tall?: show whole image, focus?: crop focus e.g. '70% center' }
  * Grouped card: kind: 'group' + items: [{ date, title, line, photo? | icon?, link? }]
+ *   scene: { name, pose? } plays a small animated scene under the text (desktop)
  *   icons: bug | siren | kanban | pin | seats | receipt | grad
  * Poses: coding | presenting | thinking | celebrating | cool | techstack
  */
@@ -21,6 +22,7 @@ window.JOURNEY = [
       'Current CGPA 7.39 · graduating June 2027.',
     ],
     tech: [],
+    scene: { name: 'pipeline', pose: 'thinking', steps: ['Joined · 2023', 'Semester 7 · now', 'Graduate · 2027'], badge: 'B.E. CSE · CYBERSECURITY' },
     media: { scene: 'campus' },
   },
   {
@@ -51,6 +53,7 @@ window.JOURNEY = [
       'Four events, four very different problems: debugging, disaster safety, debt collection and civic complaints.',
     ],
     tech: ['Event Lead', 'Rapid MVPs', 'AI', 'Full-Stack'],
+    scene: { name: 'idea', pose: 'thinking' },
     items: [
       { date: '2024', title: "TechXplosion'24", line: 'Event coordinator for the code-debugging contest at the college tech fest.', icon: 'bug' },
       { date: 'Sep 2024', title: 'Smart India Hackathon 2024', line: 'Team PHOENIX6: a one-tap panic app that sends GPS alerts by SMS and email to family, police and rescue.', icon: 'siren' },
@@ -69,6 +72,7 @@ window.JOURNEY = [
       'Certificate ID: CS24-RNI0-7112.',
     ],
     tech: ['Pentesting', 'Wi-Fi Security', 'Kali Linux'],
+    scene: { name: 'cert', pose: 'celebrating', title: 'Cyber Security with Ethical Hacking', sub: 'Rinex × IIT Bhubaneswar E-Cell · ID CS24-RNI0-7112' },
     media: { scene: 'wifi' },
   },
   {
@@ -82,6 +86,7 @@ window.JOURNEY = [
       'Hardened Linux systems.',
     ],
     tech: ['Network Security', 'XSS', 'SQLi', 'Linux'],
+    scene: { name: 'console', pose: 'coding', lines: ['$ sqlmap -u /login --batch', '[+] injection blocked, input sanitised', '$ xsstrike -u /search?q=', '[+] payload escaped, XSS fixed', '$ lynis audit system', '[+] hardening index 82 ✓'] },
     media: { scene: 'shield' },
   },
   {
@@ -94,6 +99,7 @@ window.JOURNEY = [
       'Products so far: a client billing system and Mill Mate, an industrial procurement app (both further down this timeline).',
     ],
     tech: ['Consulting', 'AI Solutions', 'Full-Stack'],
+    scene: { name: 'pipeline', pose: 'presenting', steps: ['Client idea', 'AI + software build', 'Shipped & in use'], badge: 'DASHRUDRA · HOW WE WORK' },
     media: { scene: 'founder' },
     links: [{ label: 'Website', url: 'https://dashrudra-website-neon.vercel.app' }],
   },
@@ -145,6 +151,7 @@ window.JOURNEY = [
       'Three tools that left my laptop and went to work.',
     ],
     tech: ['React', 'TypeScript', 'FastAPI', 'MySQL', 'Capacitor'],
+    scene: { name: 'receipt', pose: 'celebrating' },
     items: [
       { date: 'Oct 2025', title: 'SRM Exam Hall Planner', line: 'Hall allotment, seating, bench layouts and faculty duties. Produced the real hall plan for the 30 Oct 2025 exams.', icon: 'seats', link: 'https://github.com/mackshema/SRM_hallplaner' },
       { date: 'Apr – May 2026', title: 'DashRudra Billing System', line: 'Billing and tax-invoice software delivered to a client, as a web app and an Android app.', icon: 'receipt', link: 'https://github.com/mackshema/client_1_billing_system' },
@@ -160,6 +167,8 @@ window.JOURNEY = [
       'Edge AI, time-series forecasting and real-time pose tracking.',
     ],
     tech: ['PyTorch', 'ONNX', 'TensorFlow', 'MediaPipe', 'ESP32', 'MQTT'],
+    scene: { name: 'air', pose: 'techstack' },
+    media: { photos: [{ src: 'assets/img/journey/airguard-loss.webp', alt: 'AirGuard training and validation loss curves' }] },
     items: [
       { date: 'Feb 2026', title: 'Bio Contamination Detector', line: 'An ESP32-CAM inside water tanks spots larvae, frogs and algae: ResNet18 on ONNX with MQTT alerts.', photo: 'assets/img/journey/biocontam-detect-1.webp', link: 'https://github.com/mackshema/pest_detection-in-water' },
       { date: 'Apr 2026', title: 'AirGuard', line: 'A Bi-LSTM with attention forecasts PM2.5 and AQI hours ahead from IoT, satellite and weather data.', photo: 'assets/img/journey/airguard-loss.webp', link: 'https://github.com/mackshema/pollution_prediction' },
@@ -176,6 +185,7 @@ window.JOURNEY = [
       'Mentored teams in the lab while they built and deployed.',
     ],
     tech: ['Hackathon', 'Mentoring'],
+    scene: { name: 'teams', pose: 'presenting', badge: 'DEPLOYTHON 2026', teams: ['Team Alpha', 'Team Nova', 'Team Byte'] },
     media: {
       photos: [
         { src: 'assets/img/journey/deploython-mentoring.webp', alt: 'Mentoring a team during Deploython' },
@@ -211,6 +221,7 @@ window.JOURNEY = [
       'Web plus Android and iOS apps, backend live on AWS.',
     ],
     tech: ['React', 'Express', 'SQLite', 'Capacitor', 'AWS'],
+    scene: { name: 'pipeline', pose: 'coding', steps: ['Purchase request', 'Admin approves', 'PO raised'], badge: 'EVERY DAY AT THE MILL' },
     media: { scene: 'orders' },
   },
   {
@@ -307,6 +318,7 @@ window.JOURNEY = [
       'Graduating June 2027, open to AI / ML and security roles.',
     ],
     tech: [],
+    scene: { name: 'pipeline', pose: 'cool', steps: ['Springer decision', 'Mill Mate on app stores', 'Graduate · Jun 2027'], badge: 'ROAD AHEAD' },
     media: { scene: 'next' },
   },
 ];

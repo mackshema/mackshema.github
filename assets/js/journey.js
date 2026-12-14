@@ -148,7 +148,39 @@
     air: (e) => `
       ${range(6, (i) => `<span class="sc-wind" style="--i:${i}"></span>`)}
       <div class="sc-aqi">AQI forecast · next 6h</div>
-      ${e.media.photos ? `<figure class="sc-panel sc-chartimg"><img src="${e.media.photos[0].src}" alt="${esc(e.media.photos[0].alt)}" loading="lazy"></figure>` : ''}`,
+      ${e.media && e.media.photos ? `<figure class="sc-panel sc-chartimg"><img src="${e.media.photos[0].src}" alt="${esc(e.media.photos[0].alt)}" loading="lazy"></figure>` : ''}`,
+
+    /* ---- small scenes for the empty space under a card's text (desktop) ---- */
+    // steps light up one after another while a glowing dot travels along the track
+    pipeline: (e) => `
+      <div class="sc-pipe">
+        <div class="sc-pipe-track"><i class="sc-pipe-run"></i></div>
+        ${e.scene.steps.map((st, k) => `<div class="sc-step" style="--k:${k}"><b>${k + 1}</b><span>${esc(st)}</span></div>`).join('')}
+      </div>
+      ${e.scene.badge ? `<div class="sc-badge">${esc(e.scene.badge)}</div>` : ''}`,
+
+    // commands type themselves out in a terminal
+    console: (e) => `
+      <div class="sc-panel sc-term">
+        <div class="bar"><i></i><i></i><i></i></div>
+        ${e.scene.lines.map((l, i) => `<div class="${/^\[\+\]|✓/.test(l) ? 'ok' : ''}" style="--i:${i}">${esc(l)}</div>`).join('')}
+      </div>`,
+
+    // a certificate slides up and gets stamped
+    cert: (e) => `
+      <div class="sc-cert">
+        <small>CERTIFICATE OF COMPLETION</small>
+        <b>${esc(e.scene.title)}</b>
+        <span>${esc(e.scene.sub)}</span>
+        <i class="sc-seal">✓</i>
+      </div>`,
+
+    // hackathon teams racing to deploy
+    teams: (e) => `
+      <div class="sc-panel sc-teams">
+        <div class="sc-teams-head"><span>● LIVE</span>${esc(e.scene.badge)}</div>
+        ${e.scene.teams.map((t, k) => `<p style="--k:${k}"><span>${esc(t)}</span><i><b></b></i><em>Deployed ✓</em></p>`).join('')}
+      </div>`,
 
     next: () => `
       <div class="sc-big">2027</div>
@@ -220,6 +252,7 @@
           <h3 class="jr-title">${esc(e.title)}</h3>
           <div class="jr-org">${esc(e.org)}</div>
           <ul class="jr-points">${(e.points || []).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
+          ${e.scene ? `<div class="jr-mini">${sceneHTML(e.scene.name, e, e.scene.pose || e.pose)}</div>` : ''}
           ${e.tech && e.tech.length ? `<div class="jr-tech">${e.tech.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
           ${e.links && e.links.length ? `<div class="jr-links">${e.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>` : ''}
         </div>
@@ -378,19 +411,36 @@
     if (pinned) {
       gsap.registerPlugin(ScrollTrigger);
       const tunnel = section.querySelector('.jr-tunnel');
-      // autoAlpha: cards at 0 opacity also get visibility:hidden, so the browser skips them
-      gsap.set(cards, { autoAlpha: 0, scale: 0.6, zIndex: (k) => cards.length - k });
-      gsap.set(cards[0], { autoAlpha: 1, scale: 1 });
+      // light burst behind the cards + a shine that sweeps across each new card
+      const flash = document.createElement('div');
+      flash.className = 'jr-flash';
+      cardsWrap.before(flash);
+      cards.forEach((c) => c.insertAdjacentHTML('beforeend', '<i class="jr-glare" aria-hidden="true"></i>'));
 
+      // autoAlpha: cards at 0 opacity also get visibility:hidden, so the browser skips them
+      gsap.set(cards, { autoAlpha: 0, transformPerspective: 1600, zIndex: (k) => cards.length - k });
+      gsap.set(cards[0], { autoAlpha: 1 });
+      gsap.set(flash, { autoAlpha: 0, xPercent: -50, yPercent: -50 });
+
+      // Swing transition, alternating sides: the 1st card swings away to the left while the
+      // next one swings in from the right, the 2nd goes right, and so on, with a flash at the handoff.
       const HOLD = 0.6;
       const tl = gsap.timeline({ defaults: { ease: 'none' } });
       tl.addLabel('c0', 0).to({}, { duration: HOLD });
       cards.forEach((card, i) => {
         if (!i) return;
         const t = tl.duration();
-        tl.to(cards[i - 1], { scale: 1.7, autoAlpha: 0, duration: 1, ease: 'power2.in' }, t)
-          .fromTo(card, { scale: 0.6, autoAlpha: 0 }, { scale: 1, autoAlpha: 1, duration: 1, ease: 'power2.out' }, t + 0.2);
-        if (cards[i + 1]) tl.fromTo(cards[i + 1], { scale: 0.45, autoAlpha: 0 }, { scale: 0.6, autoAlpha: 0.12, duration: 1 }, t + 0.2);
+        const side = i % 2 ? -1 : 1; // -1: old card leaves to the left
+        tl.to(cards[i - 1], {
+          xPercent: 70 * side, rotationY: -42 * side, rotationZ: 4 * side, scale: 0.78, autoAlpha: 0,
+          duration: 1, ease: 'power2.in',
+        }, t)
+          .fromTo(card, { xPercent: -70 * side, rotationY: 42 * side, rotationZ: -4 * side, scale: 0.78, autoAlpha: 0 }, {
+            xPercent: 0, rotationY: 0, rotationZ: 0, scale: 1, autoAlpha: 1, duration: 1, ease: 'power3.out', immediateRender: false,
+          }, t + 0.3)
+          .fromTo(flash, { autoAlpha: 0, scale: 0.5 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'power2.out', immediateRender: false }, t + 0.35)
+          .to(flash, { autoAlpha: 0, scale: 1.35, duration: 0.55, ease: 'power1.in' }, t + 0.7)
+          .fromTo(card.querySelector('.jr-glare'), { xPercent: -180 }, { xPercent: 340, duration: 0.9, ease: 'power2.inOut', immediateRender: false }, t + 0.55);
         tl.addLabel('c' + i).to({}, { duration: HOLD });
       });
       const labelTimes = cards.map((_, i) => tl.labels['c' + i]);
