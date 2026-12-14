@@ -210,7 +210,9 @@
   function tilesHTML(e) {
     return `<div class="jr-tiles">${e.items.map((it, k) => `
       <div class="jr-tile" style="--t:${k}">
-        <div class="jr-tile-thumb">${it.photo
+        <div class="jr-tile-thumb${it.logo ? ' is-logo' : ''}">${it.logo
+          ? `<img src="${it.logo}" alt="${esc(it.title)} logo" loading="lazy" decoding="async">`
+          : it.photo
           ? `<img src="${it.photo}" alt="" loading="lazy" decoding="async">`
           : `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[it.icon] || ICONS.bug}</svg>`}</div>
         <div class="jr-tile-text">

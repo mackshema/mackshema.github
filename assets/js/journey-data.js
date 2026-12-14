@@ -55,10 +55,10 @@ window.JOURNEY = [
     tech: ['Event Lead', 'Rapid MVPs', 'AI', 'Full-Stack'],
     scene: { name: 'idea', pose: 'thinking' },
     items: [
-      { date: '2024', title: "TechXplosion'24", line: 'Event coordinator for the code-debugging contest at the college tech fest.', icon: 'bug' },
-      { date: 'Sep 2024', title: 'Smart India Hackathon 2024', line: 'Team PHOENIX6: a one-tap panic app that sends GPS alerts by SMS and email to family, police and rescue.', icon: 'siren' },
+      { date: '2024', title: "TechXplosion'24", line: 'Event coordinator for the code-debugging contest at the college tech fest.', icon: 'bug', logo: 'assets/img/logos/srm-mcet.webp' },
+      { date: 'Sep 2024', title: 'Smart India Hackathon 2024', line: 'Team PHOENIX6: a one-tap panic app that sends GPS alerts by SMS and email to family, police and rescue.', icon: 'siren', logo: 'assets/img/logos/sih.webp' },
       { date: 'Jan 2026', title: 'Authenticity Hackathon', line: 'AI-assisted debt-collection platform for the FedEx problem statement, replacing Excel and email follow-ups.', icon: 'kanban' },
-      { date: 'Jul 4, 2026', title: 'Civic Connect / JanVaani', line: 'Report civic issues by text, voice or photo in any language; Gemini triages them onto a GIS map.', icon: 'pin' },
+      { date: 'Jul 4, 2026', title: 'Civic Connect / JanVaani', line: 'Report civic issues by text, voice or photo in any language; Gemini triages them onto a GIS map.', icon: 'pin', logo: 'assets/img/logos/janvaani.webp' },
     ],
   },
   {
@@ -153,9 +153,9 @@ window.JOURNEY = [
     tech: ['React', 'TypeScript', 'FastAPI', 'MySQL', 'Capacitor'],
     scene: { name: 'receipt', pose: 'celebrating' },
     items: [
-      { date: 'Oct 2025', title: 'SRM Exam Hall Planner', line: 'Hall allotment, seating, bench layouts and faculty duties. Produced the real hall plan for the 30 Oct 2025 exams.', icon: 'seats', link: 'https://github.com/mackshema/SRM_hallplaner' },
-      { date: 'Apr – May 2026', title: 'DashRudra Billing System', line: 'Billing and tax-invoice software delivered to a client, as a web app and an Android app.', icon: 'receipt', link: 'https://github.com/mackshema/client_1_billing_system' },
-      { date: 'Sep 2026', title: 'Semester Results ERP', line: 'Results module for SRM MCET: Anna University R2021 and R2025, live SGPA/CGPA.', icon: 'grad' },
+      { date: 'Oct 2025', title: 'SRM Exam Hall Planner', line: 'Hall allotment, seating, bench layouts and faculty duties. Produced the real hall plan for the 30 Oct 2025 exams.', icon: 'seats', logo: 'assets/img/logos/srm-mcet.webp', link: 'https://github.com/mackshema/SRM_hallplaner' },
+      { date: 'Apr – May 2026', title: 'DashRudra Billing System', line: 'Billing and tax-invoice software delivered to a client, as a web app and an Android app.', icon: 'receipt', logo: 'assets/img/logos/dashrudra.svg', link: 'https://github.com/mackshema/client_1_billing_system' },
+      { date: 'Sep 2026', title: 'Semester Results ERP', line: 'Results module for SRM MCET: Anna University R2021 and R2025, live SGPA/CGPA.', icon: 'grad', logo: 'assets/img/logos/srm-mcet.webp' },
     ],
   },
   {
