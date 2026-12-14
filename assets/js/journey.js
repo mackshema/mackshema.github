@@ -413,7 +413,6 @@
 
     if (pinned) {
       gsap.registerPlugin(ScrollTrigger);
-      const tunnel = section.querySelector('.jr-tunnel');
       // light burst behind the cards + a shine that sweeps across each new card
       const flash = document.createElement('div');
       flash.className = 'jr-flash';
@@ -499,8 +498,6 @@
 
       function syncActive() {
         const time = tl.time();
-        // the grid floor glides with the animation (at most one 60px tile; a transform, so no repaint)
-        tunnel.style.setProperty('--shift', ((tl.progress() * 6000) % 60).toFixed(1) + 'px');
         let idx = 0;
         for (let k = 0; k < labelTimes.length; k++) if (time >= labelTimes[k] - 0.55) idx = k;
         activate(idx);

@@ -15,7 +15,7 @@
     max-width: none;
     padding: 0;
     margin: 0;
-    background: radial-gradient(ellipse at 50% 30%, #ffffff 0%, #f5f8ff 55%, #e9f0ff 100%);
+    background: radial-gradient(ellipse at 50% 30%, var(--navy-3) 0%, var(--navy-1) 70%);
     color: #e2e8f0;
     overflow: hidden;
 }
@@ -27,7 +27,7 @@
 }
 
 .jr-intro .section-title {
-    color: var(--text);
+    color: #fff;
 }
 
 .jr-intro .section-title::after {
@@ -35,7 +35,7 @@
 }
 
 .jr-intro p {
-    color: #475569;
+    color: #94a3b8;
     max-width: 640px;
     font-size: 1.1rem;
     margin-top: 1rem;
@@ -66,24 +66,22 @@
     bottom: -10%;
     height: 70%;
     background-image:
-        linear-gradient(rgba(59, 130, 246, 0.14) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(59, 130, 246, 0.14) 1px, transparent 1px);
+        linear-gradient(rgba(125, 211, 252, 0.16) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(125, 211, 252, 0.16) 1px, transparent 1px);
     background-size: 60px 60px;
-    transform: rotateX(72deg) translateY(var(--shift, 0px));
-    will-change: transform;
+    transform: rotateX(72deg);
     transform-origin: bottom;
+    mask-image: linear-gradient(to top, #000 10%, transparent 85%);
+    -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 85%);
 }
 
 .jr-tunnel::after {
     content: '';
     position: absolute;
     inset: 0;
-    /* the grid fades out toward the horizon: a still overlay in the page colour
-       (a mask on the moving grid was recomputed by the GPU on every frame) */
     background:
-        radial-gradient(circle at 50% 45%, rgba(0, 198, 255, 0.08), transparent 45%),
-        radial-gradient(circle at 15% 20%, rgba(59, 130, 246, 0.07), transparent 30%),
-        linear-gradient(to top, rgba(240, 245, 255, 0) 6%, rgba(240, 245, 255, 0.75) 28%, #f2f6ff 52%);
+        radial-gradient(circle at 50% 45%, rgba(0, 198, 255, 0.10), transparent 45%),
+        radial-gradient(circle at 15% 20%, rgba(59, 130, 246, 0.12), transparent 30%);
 }
 
 .jr-stars {
@@ -97,7 +95,7 @@
     width: 2px;
     height: 2px;
     border-radius: 50%;
-    background: #60a5fa;
+    background: #bae6fd;
 }
 
 .jr-stars b {
@@ -133,7 +131,7 @@
     top: 6px;
     bottom: 6px;
     width: 2px;
-    background: rgba(100, 116, 139, 0.25);
+    background: rgba(148, 163, 184, 0.25);
 }
 
 .jr-rail-fill {
@@ -153,7 +151,7 @@
     font-family: 'Syne', sans-serif;
     font-weight: 700;
     font-size: 0.95rem;
-    color: #94a3b8;
+    color: #64748b;
     background: none;
     border: none;
     cursor: pointer;
@@ -170,13 +168,13 @@
     height: 12px;
     margin-top: -6px;
     border-radius: 50%;
-    background: #fff;
-    border: 2px solid #cbd5e1;
+    background: var(--navy-1);
+    border: 2px solid #475569;
     transition: all 0.3s ease;
 }
 
 .jr-year.is-active {
-    color: var(--text);
+    color: #fff;
     transform: translateX(4px) scale(1.12);
 }
 
@@ -194,7 +192,7 @@
     z-index: 30;
     font-family: 'Syne', sans-serif;
     text-align: right;
-    color: #64748b;
+    color: #94a3b8;
     font-size: 0.85rem;
     letter-spacing: 2px;
     text-transform: uppercase;
@@ -203,7 +201,7 @@
 .jr-count b {
     display: block;
     font-size: 2.2rem;
-    color: var(--text);
+    color: #fff;
     letter-spacing: 0;
     line-height: 1;
 }
@@ -226,7 +224,7 @@
 .jr-hint i {
     width: 18px;
     height: 28px;
-    border: 2px solid #94a3b8;
+    border: 2px solid #475569;
     border-radius: 10px;
     position: relative;
 }
@@ -264,9 +262,10 @@
     display: grid;
     grid-template-columns: 1.08fr 1fr;
     border-radius: 28px;
-    background: linear-gradient(150deg, rgba(23, 37, 84, 0.92), rgba(11, 17, 32, 0.96));
-    border: 1px solid rgba(125, 211, 252, 0.18);
-    box-shadow: 0 40px 90px rgba(15, 27, 61, 0.30), 0 12px 30px rgba(15, 27, 61, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    background: linear-gradient(150deg, #ffffff 0%, #f6f9ff 100%);
+    border: 1px solid rgba(255, 255, 255, 0.7);
+    /* deep drop shadow + a soft cyan halo lift the white card off the navy stage */
+    box-shadow: 0 40px 90px rgba(0, 0, 0, 0.5), 0 0 70px rgba(0, 198, 255, 0.16), 0 0 0 1px rgba(125, 211, 252, 0.25);
     overflow: hidden;
     pointer-events: none;
 }
@@ -288,7 +287,7 @@
     width: min(1100px, 90vw);
     aspect-ratio: 1.6;
     border-radius: 50%;
-    background: radial-gradient(closest-side, rgba(125, 211, 252, 0.7), rgba(0, 198, 255, 0.35) 40%, rgba(59, 130, 246, 0.12) 65%, transparent);
+    background: radial-gradient(closest-side, rgba(224, 242, 254, 0.75), rgba(0, 198, 255, 0.35) 40%, rgba(59, 130, 246, 0.12) 65%, transparent);
     pointer-events: none;
     visibility: hidden;
     will-change: transform, opacity;
@@ -303,7 +302,7 @@
     width: 35%;
     z-index: 7;
     pointer-events: none;
-    background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.16) 45%, rgba(186, 230, 253, 0.28) 50%, rgba(255, 255, 255, 0.16) 55%, transparent);
+    background: linear-gradient(100deg, transparent, rgba(125, 211, 252, 0.10) 42%, rgba(59, 130, 246, 0.16) 50%, rgba(125, 211, 252, 0.10) 58%, transparent);
     transform: translateX(-180%) skewX(-12deg);
 }
 
@@ -341,7 +340,7 @@
     font-weight: 800;
     font-size: clamp(1.6rem, 3vw, 2.4rem);
     line-height: 1.05;
-    background: linear-gradient(90deg, #fff, var(--holo));
+    background: linear-gradient(90deg, var(--navy-1), #2563eb);
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
@@ -356,9 +355,9 @@
     font-weight: 700;
     letter-spacing: 1.5px;
     text-transform: uppercase;
-    color: var(--holo);
-    background: rgba(0, 198, 255, 0.1);
-    border: 1px solid rgba(0, 198, 255, 0.3);
+    color: #0369a1;
+    background: rgba(14, 165, 233, 0.1);
+    border: 1px solid rgba(14, 165, 233, 0.35);
 }
 
 .jr-title {
@@ -366,11 +365,11 @@
     font-size: clamp(1.35rem, 2.2vw, 1.85rem);
     font-weight: 800;
     line-height: 1.15;
-    color: #fff;
+    color: var(--navy-1);
 }
 
 .jr-org {
-    color: var(--accent-bright);
+    color: #2563eb;
     font-weight: 600;
     font-size: 0.95rem;
     margin: 0.35rem 0 1rem;
@@ -380,7 +379,7 @@
     display: flex;
     flex-direction: column;
     gap: 0.55rem;
-    color: #cbd5e1;
+    color: #334155;
     font-size: 0.93rem;
     line-height: 1.55;
     overflow: auto;
@@ -401,7 +400,7 @@
     width: 6px;
     height: 6px;
     border-radius: 2px;
-    background: var(--accent-bright);
+    background: var(--accent);
     transform: rotate(45deg);
 }
 
@@ -416,8 +415,9 @@
 .jr-tech span {
     font-size: 0.75rem;
     font-weight: 700;
-    color: #bfdbfe;
-    background: rgba(59, 130, 246, 0.16);
+    color: #1e40af;
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
     padding: 0.3rem 0.75rem;
     border-radius: 50px;
 }
@@ -435,16 +435,17 @@
     gap: 0.4rem;
     font-size: 0.82rem;
     font-weight: 700;
-    color: #fff;
+    color: var(--navy-1);
     padding: 0.45rem 1rem;
     border-radius: 50px;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid rgba(15, 23, 42, 0.2);
     transition: all 0.25s ease;
 }
 
 .jr-links a:hover {
-    background: #fff;
-    color: var(--navy-1);
+    background: var(--navy-1);
+    border-color: var(--navy-1);
+    color: #fff;
 }
 
 .jr-logo {
@@ -615,6 +616,7 @@
     overflow: hidden;
     border: 1px solid rgba(125, 211, 252, 0.18);
     box-shadow: inset 0 0 30px rgba(0, 198, 255, 0.06);
+    background: radial-gradient(circle at 20% 0%, rgba(0, 198, 255, 0.14), transparent 55%), #0a1328;
 }
 
 /* too little room left on this screen: hide the scene instead of squeezing it */
