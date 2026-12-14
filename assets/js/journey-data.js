@@ -134,7 +134,6 @@ window.JOURNEY = [
     media: {
       photos: [
         { src: 'assets/img/journey/sentinel-dashboard.webp', alt: 'SentinelWatch command dashboard with a live gun detection' },
-        { src: 'assets/img/journey/sentinel-bot-gun.webp', alt: 'Telegram alert: critical gun detected', tall: true },
         { src: 'assets/img/journey/sentinel-alerts.webp', alt: 'SentinelWatch alerts list' },
         { src: 'assets/img/journey/sentinel-bot-fire.webp', alt: 'Telegram alert: critical fire detected', tall: true },
       ],
@@ -238,7 +237,6 @@ window.JOURNEY = [
     logo: 'assets/img/logos/dci.webp',
     media: {
       photos: [
-        { src: 'assets/img/journey/dci-coding-2.webp', alt: 'Building Velai Express at the DCI office', focus: '72% center' },
         { src: 'assets/img/journey/dci-coding-1.webp', alt: 'Working on the HR management dashboard', tall: true },
       ],
     },
@@ -257,8 +255,6 @@ window.JOURNEY = [
     media: {
       photos: [
         { src: 'assets/img/journey/niral-presenting.webp', alt: 'Presenting Shuddhikaar at Anna University Regional Campus, Madurai' },
-        { src: 'assets/img/journey/shuddhikaar-build-2.webp', alt: 'Soldering the Shuddhikaar hardware' },
-        { src: 'assets/img/journey/shuddhikaar-build-1.webp', alt: 'Wiring the ESP32 modules' },
       ],
     },
     links: [

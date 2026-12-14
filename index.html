@@ -1505,6 +1505,17 @@
                 }
             },
             detectRetina: true
+        }).then((container) => {
+            // the particle canvas is fixed over the whole window; while the Journey stage covers
+            // the screen it is hidden behind it, so stop drawing it and take it off the compositor
+            if (!container) return;
+            const canvas = container.canvas && container.canvas.element;
+            const rest = (on) => {
+                if (on) container.pause(); else container.play();
+                if (canvas) canvas.style.visibility = on ? 'hidden' : '';
+            };
+            document.addEventListener('journey:pinned', (e) => rest(e.detail.active));
+            if (window.__journeyPinned) rest(true);
         });
 
         // Feature 2: High-Fidelity DOM Letter Rendering Animation

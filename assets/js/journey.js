@@ -254,7 +254,7 @@
           <h3 class="jr-title">${esc(e.title)}</h3>
           <div class="jr-org">${esc(e.org)}</div>
           <ul class="jr-points">${(e.points || []).map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
-          ${e.scene ? `<div class="jr-mini">${sceneHTML(e.scene.name, e, e.scene.pose || e.pose)}</div>` : ''}
+          ${e.scene ? `<div class="jr-mini"><div class="jr-mini-box">${sceneHTML(e.scene.name, e, e.scene.pose || e.pose)}</div></div>` : ''}
           ${e.tech && e.tech.length ? `<div class="jr-tech">${e.tech.map((t) => `<span>${esc(t)}</span>`).join('')}</div>` : ''}
           ${e.links && e.links.length ? `<div class="jr-links">${e.links.map((l) => `<a href="${l.url}" target="_blank" rel="noopener">${esc(l.label)} ↗</a>`).join('')}</div>` : ''}
         </div>
@@ -391,12 +391,13 @@
     const counter = section.querySelector('.jr-count');
 
     let active = -1;
+    let nearByStep = false; // pinned mode sets .is-near itself, between transitions
     function activate(i) {
       if (i === active || i < 0 || i >= cards.length) return;
       active = i;
       cards.forEach((c, k) => {
         c.classList.toggle('is-active', k === i);
-        c.classList.toggle('is-near', Math.abs(k - i) <= 1);
+        if (!nearByStep) c.classList.toggle('is-near', Math.abs(k - i) <= 1);
       });
       const e = DATA[i];
       const yi = years.indexOf(e.year);
@@ -419,9 +420,10 @@
       cardsWrap.before(flash);
       cards.forEach((c) => c.insertAdjacentHTML('beforeend', '<i class="jr-glare" aria-hidden="true"></i>'));
 
-      // autoAlpha: cards at 0 opacity also get visibility:hidden, so the browser skips them
-      gsap.set(cards, { autoAlpha: 0, transformPerspective: 1600, zIndex: (k) => cards.length - k });
-      gsap.set(cards[0], { autoAlpha: 1 });
+      // opacity only: visibility is left to CSS, which keeps the cards next to the current one
+      // (.is-near) drawn and ready, so a transition never starts by painting a whole new card
+      gsap.set(cards, { opacity: 0, transformPerspective: 1600, zIndex: (k) => cards.length - k });
+      gsap.set(cards[0], { opacity: 1 });
       gsap.set(flash, { autoAlpha: 0, xPercent: -50, yPercent: -50 });
 
       // Swing transition, alternating sides: the 1st card swings away to the left while the
@@ -434,11 +436,11 @@
         const t = tl.duration();
         const side = i % 2 ? -1 : 1; // -1: old card leaves to the left
         tl.to(cards[i - 1], {
-          xPercent: 70 * side, rotationY: -42 * side, rotationZ: 4 * side, scale: 0.78, autoAlpha: 0,
+          xPercent: 70 * side, rotationY: -42 * side, rotationZ: 4 * side, scale: 0.78, opacity: 0,
           duration: 1, ease: 'power2.in',
         }, t)
-          .fromTo(card, { xPercent: -70 * side, rotationY: 42 * side, rotationZ: -4 * side, scale: 0.78, autoAlpha: 0 }, {
-            xPercent: 0, rotationY: 0, rotationZ: 0, scale: 1, autoAlpha: 1, duration: 1, ease: 'power3.out', immediateRender: false,
+          .fromTo(card, { xPercent: -70 * side, rotationY: 42 * side, rotationZ: -4 * side, scale: 0.78, opacity: 0 }, {
+            xPercent: 0, rotationY: 0, rotationZ: 0, scale: 1, opacity: 1, duration: 1, ease: 'power3.out', immediateRender: false,
           }, t + 0.3)
           .fromTo(flash, { autoAlpha: 0, scale: 0.5 }, { autoAlpha: 1, scale: 1, duration: 0.35, ease: 'power2.out', immediateRender: false }, t + 0.35)
           .to(flash, { autoAlpha: 0, scale: 1.35, duration: 0.55, ease: 'power1.in' }, t + 0.7)
@@ -446,34 +448,174 @@
         tl.addLabel('c' + i).to({}, { duration: HOLD });
       });
       const labelTimes = cards.map((_, i) => tl.labels['c' + i]);
+      tl.pause(0);
+
+      /*
+       * One card per gesture. The timeline is not tied to the scroll distance any more:
+       * each wheel/trackpad flick, swipe or key press inside the Journey plays exactly one
+       * full transition on its own clock, and the rest of that gesture (trackpad momentum
+       * included) is swallowed until the transition has finished.
+       * The page scroll position is kept in step so the scrollbar, the pin and leaving the
+       * section all behave normally; a scrollbar drag or a year click still works too.
+       */
+      const last = cards.length - 1;
+      const STEP = 1.15;        // seconds for one card-to-card transition
+      const QUIET = 180;        // ms without wheel events that ends a gesture
+      let target = 0;           // card the timeline is heading to
+      let locked = false;       // a transition started by a gesture is playing: input is ignored
+      let engaged = false;      // the visitor is inside the Journey (set on the first handled gesture)
+      let gestureFromOutside = false; // the current wheel gesture began above/below the Journey
+      let lastWheel = 0;
+      let playhead = null;
 
       const st = ScrollTrigger.create({
         trigger: stage,
         start: 'top top',
         end: () => '+=' + Math.round(cards.length * window.innerHeight * 0.5),
         pin: true,
-        scrub: 0.7,
-        animation: tl,
-        snap: { snapTo: 'labels', inertia: false, duration: { min: 0.2, max: 0.7 }, delay: 0.08, ease: 'power1.inOut' },
+        snap: { snapTo: 1 / last, inertia: false, duration: { min: 0.2, max: 0.5 }, delay: 0.15, ease: 'power1.inOut' },
         onUpdate: (self) => {
-          // the grid floor slides by at most one 60px tile; a transform, so no repaint
-          tunnel.style.setProperty('--shift', ((self.progress * 6000) % 60).toFixed(1) + 'px');
-          // use scroll progress, not tl.time(): with scrub the timeline lags behind the scroll
-          const time = self.progress * tl.duration();
-          let idx = 0;
-          for (let k = 0; k < labelTimes.length; k++) if (time >= labelTimes[k] - 0.55) idx = k;
-          activate(idx);
+          // scrollbar drags, snap and year clicks: follow the card nearest to the scroll position
+          if (!locked) goTo(Math.round(self.progress * last), false, false);
         },
-        onEnter: () => activate(Math.max(active, 0)),
-        onEnterBack: () => activate(Math.max(active, 0)),
+        onLeave: () => { engaged = false; },
+        onLeaveBack: () => { engaged = false; },
+        // while the stage fills the screen, background effects behind it can rest
+        onToggle: (self) => {
+          window.__journeyPinned = self.isActive;
+          document.dispatchEvent(new CustomEvent('journey:pinned', { detail: { active: self.isActive } }));
+        },
+      });
+
+      // .is-near cards are rendered (at opacity 0 when off-stage) so they are ready to swing in.
+      // The set only grows while a transition plays and is trimmed once it has finished, so the
+      // browser never has to draw a new card or decode its photos in the middle of a swing.
+      nearByStep = true;
+      const setNear = (lo, hi) => cards.forEach((c, k) => c.classList.toggle('is-near', k >= lo && k <= hi));
+      const addNear = (lo, hi) => { for (let k = Math.max(0, lo); k <= Math.min(last, hi); k++) cards[k].classList.add('is-near'); };
+
+      const posOf = (i) => st.start + (st.end - st.start) * (i / last);
+      const nearest = () => Math.round(gsap.utils.clamp(0, 1, (window.scrollY - st.start) / (st.end - st.start)) * last);
+
+      function syncActive() {
+        const time = tl.time();
+        // the grid floor glides with the animation (at most one 60px tile; a transform, so no repaint)
+        tunnel.style.setProperty('--shift', ((tl.progress() * 6000) % 60).toFixed(1) + 'px');
+        let idx = 0;
+        for (let k = 0; k < labelTimes.length; k++) if (time >= labelTimes[k] - 0.55) idx = k;
+        activate(idx);
+      }
+
+      // play the timeline to card j; `scroll` also moves the page to that card's scroll position,
+      // `lock` ignores input until the transition has finished
+      function goTo(j, scroll, lock) {
+        j = gsap.utils.clamp(0, last, j);
+        if (scroll) window.scrollTo(0, Math.round(posOf(j)));
+        if (j === target && playhead) return;
+        if (lock) locked = true;
+        const from = target;
+        target = j;
+        if (playhead) playhead.kill();
+        const now = tl.time();
+        // start from the still part of the current card, so the whole transition is visible
+        if (j > from && now < labelTimes[from] + HOLD) tl.time(labelTimes[from] + HOLD);
+        if (j < from && now > labelTimes[from]) tl.time(labelTimes[from]);
+        const end = j >= from ? labelTimes[j] : labelTimes[j] + HOLD;
+        const steps = Math.abs(j - from);
+        addNear(Math.min(from, j), Math.max(from, j));
+        playhead = gsap.to(tl, {
+          time: end,
+          duration: steps <= 1 ? STEP : Math.min(STEP + (steps - 1) * 0.18, 2.4),
+          ease: 'sine.inOut',
+          onUpdate: syncActive,
+          onComplete: () => {
+            locked = false;
+            syncActive();
+            // after the swing, get the neighbours ready for the next one
+            setNear(target - 1, target + 1);
+          },
+        });
+      }
+
+      const inRange = () => window.scrollY >= st.start - 2 && window.scrollY <= st.end + 2;
+
+      // returns true when the gesture was used to change card (so the page must not scroll)
+      function step(dir, fromOutside) {
+        if (!engaged) {
+          engaged = true;
+          // a flick that started above/below the Journey settles on the card it arrived at
+          if (fromOutside) { goTo(nearest(), true, true); return true; }
+          target = nearest();
+        }
+        const next = target + dir;
+        if (next < 0 || next > last) return false; // first/last card: let the page scroll on
+        goTo(next, true, true);
+        return true;
+      }
+
+      // A wheel "gesture" is a burst of events with no gap longer than QUIET (a mouse-wheel
+      // spin, or a trackpad flick plus its momentum). Only its first event can change card.
+      let gestureUsed = false;
+      window.addEventListener('wheel', (ev) => {
+        if (ev.ctrlKey || Math.abs(ev.deltaY) < Math.abs(ev.deltaX)) return;
+        const now = performance.now();
+        const newGesture = now - lastWheel >= QUIET;
+        lastWheel = now;
+        if (newGesture) { gestureUsed = false; gestureFromOutside = !inRange(); }
+        if (!inRange()) return;
+        if (locked || gestureUsed) { ev.preventDefault(); return; }
+        if (Math.abs(ev.deltaY) < 2) return;
+        if (step(ev.deltaY > 0 ? 1 : -1, gestureFromOutside)) {
+          gestureUsed = true;
+          ev.preventDefault();
+        }
+      }, { passive: false });
+
+      // at the first card going up, or the last card going down, the page may scroll away
+      const atEdge = (dy) => !locked && ((dy < 0 && target === 0) || (dy > 0 && target === last));
+
+      // touch swipes (touch laptops and tablets in landscape)
+      let touchY = null;
+      let touchUsed = false;
+      window.addEventListener('touchstart', (ev) => {
+        touchY = inRange() ? ev.touches[0].clientY : null;
+        touchUsed = false;
+      }, { passive: true });
+      window.addEventListener('touchmove', (ev) => {
+        if (touchY === null || !inRange()) return;
+        const dy = touchY - ev.touches[0].clientY;
+        if (locked || touchUsed) { if (ev.cancelable) ev.preventDefault(); return; }
+        if (Math.abs(dy) < 28) { if (ev.cancelable && !atEdge(dy)) ev.preventDefault(); return; }
+        if (step(dy > 0 ? 1 : -1)) {
+          touchUsed = true;
+          if (ev.cancelable) ev.preventDefault();
+        } else {
+          touchY = null; // edge: hand the swipe back to the page
+        }
+      }, { passive: false });
+
+      // keyboard: arrows, Page Up/Down and Space move one card
+      window.addEventListener('keydown', (ev) => {
+        if (!inRange() || ev.altKey || ev.ctrlKey || ev.metaKey) return;
+        if (ev.target.closest && ev.target.closest('input, textarea, select, [contenteditable]')) return;
+        if (ev.key === ' ' && ev.target.closest && ev.target.closest('button, a')) return;
+        const down = ['ArrowDown', 'PageDown'].includes(ev.key) || (ev.key === ' ' && !ev.shiftKey);
+        const up = ['ArrowUp', 'PageUp'].includes(ev.key) || (ev.key === ' ' && ev.shiftKey);
+        if (!down && !up) return;
+        if (locked) { ev.preventDefault(); return; }
+        if (step(down ? 1 : -1, false)) ev.preventDefault();
       });
 
       yearBtns.forEach((b) => b.addEventListener('click', () => {
         const i = DATA.findIndex((d) => String(d.year) === b.dataset.year);
-        const y = st.start + (st.end - st.start) * (labelTimes[i] / tl.duration());
-        window.scrollTo({ top: y + 2, behavior: 'smooth' });
+        engaged = true;
+        goTo(i, true, true);
       }));
-      activate(0);
+
+      // arriving with the page already scrolled into the Journey (reload, back button)
+      if (inRange()) { target = nearest(); tl.time(labelTimes[target]); }
+      setNear(target - 1, target + 1);
+      syncActive();
     } else {
       // stacked fallback
       section.classList.add('jr-static');

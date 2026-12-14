@@ -72,17 +72,18 @@
     transform: rotateX(72deg) translateY(var(--shift, 0px));
     will-change: transform;
     transform-origin: bottom;
-    mask-image: linear-gradient(to top, #000 10%, transparent 85%);
-    -webkit-mask-image: linear-gradient(to top, #000 10%, transparent 85%);
 }
 
 .jr-tunnel::after {
     content: '';
     position: absolute;
     inset: 0;
+    /* the grid fades out toward the horizon: a still overlay in the page colour
+       (a mask on the moving grid was recomputed by the GPU on every frame) */
     background:
         radial-gradient(circle at 50% 45%, rgba(0, 198, 255, 0.08), transparent 45%),
-        radial-gradient(circle at 15% 20%, rgba(59, 130, 246, 0.07), transparent 30%);
+        radial-gradient(circle at 15% 20%, rgba(59, 130, 246, 0.07), transparent 30%),
+        linear-gradient(to top, rgba(240, 245, 255, 0) 6%, rgba(240, 245, 255, 0.75) 28%, #f2f6ff 52%);
 }
 
 .jr-stars {
@@ -102,9 +103,12 @@
 .jr-stars b {
     position: absolute;
     inset: 0;
-    opacity: 0.6;
-    animation: jr-twinkle 3s ease-in-out infinite;
+    opacity: 0.45;
 }
+
+/* stars hold still: drawn once, instead of three full-screen layers fading all the time */
+.jr-stars b:nth-child(2) { opacity: 0.25; }
+.jr-stars b:nth-child(3) { opacity: 0.6; }
 
 @keyframes jr-twinkle {
     50% { opacity: 0.15; }
@@ -271,6 +275,11 @@
     will-change: transform, opacity;
 }
 
+/* pinned mode: only the current card and its neighbours are rendered at all */
+#journey:not(.jr-static) .jr-card:not(.is-near) {
+    visibility: hidden;
+}
+
 /* light burst at each card handoff (driven by the scroll timeline) */
 .jr-flash {
     position: absolute;
@@ -282,6 +291,7 @@
     background: radial-gradient(closest-side, rgba(125, 211, 252, 0.7), rgba(0, 198, 255, 0.35) 40%, rgba(59, 130, 246, 0.12) 65%, transparent);
     pointer-events: none;
     visibility: hidden;
+    will-change: transform, opacity;
 }
 
 /* shine that sweeps across a card as it lands */
@@ -295,6 +305,10 @@
     pointer-events: none;
     background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.16) 45%, rgba(186, 230, 253, 0.28) 50%, rgba(255, 255, 255, 0.16) 55%, transparent);
     transform: translateX(-180%) skewX(-12deg);
+}
+
+.jr-card.is-near .jr-glare {
+    will-change: transform;
 }
 
 #journey.jr-static .jr-glare,
@@ -580,15 +594,32 @@
 }
 
 /* small animated scene in the empty space of a grouped card (desktop) */
+/* takes only the room the text leaves; the text itself never shrinks */
 .jr-mini {
     position: relative;
-    flex: 1 1 auto;
-    min-height: 150px;
+    flex: 1 1 0;
+    min-height: 0;
     margin-top: 1.1rem;
+    container-type: size;
+}
+
+/* cards with a scene: the bullet points keep their full height */
+.jr-body:has(.jr-mini) .jr-points {
+    flex-shrink: 0;
+}
+
+.jr-mini-box {
+    position: absolute;
+    inset: 0;
     border-radius: 18px;
     overflow: hidden;
     border: 1px solid rgba(125, 211, 252, 0.18);
     box-shadow: inset 0 0 30px rgba(0, 198, 255, 0.06);
+}
+
+/* too little room left on this screen: hide the scene instead of squeezing it */
+@container (max-height: 110px) {
+    .jr-mini-box { display: none; }
 }
 
 /* the scene is laid out at a larger size, then scaled down as one picture,
@@ -803,10 +834,9 @@
     font-size: 0.85rem;
     letter-spacing: 1px;
     color: #fff;
-    background: rgba(0, 198, 255, 0.14);
+    background: rgba(8, 47, 73, 0.82);
     border: 1px solid rgba(125, 211, 252, 0.45);
     box-shadow: 0 0 20px rgba(0, 198, 255, 0.25);
-    backdrop-filter: blur(4px);
 }
 
 .sc-panel {
@@ -2536,6 +2566,10 @@
     --a0: calc(var(--k) * 360deg / var(--n));
     transform: rotate(var(--a0)) translateX(95px);
     transform-style: preserve-3d;
+    /* soft halo painted once into the spinning layer (a drop-shadow filter here was
+       recomputed by the GPU every frame for every icon) */
+    background: radial-gradient(circle, rgba(0, 198, 255, 0.32), transparent 68%);
+    border-radius: 50%;
 }
 
 .holo-orbit-spin i::before {
@@ -2545,7 +2579,6 @@
     background: linear-gradient(135deg, #e0f2fe, var(--holo-strong));
     -webkit-mask: var(--icon) center / contain no-repeat;
     mask: var(--icon) center / contain no-repeat;
-    filter: drop-shadow(0 0 4px var(--holo-strong));
     animation: holo-upright 16s linear infinite;
 }
 
